@@ -8,6 +8,7 @@
   firmware/flyfish-X.Y-VER.fwsc  the package (+ LICENSE, LICENSING.md, LICENSES/: it holds JieLi SDK files under
                               Apache-2.0, see LICENSING.md)
   try/                        the browser build (build/ff_emu, web/emu/ff_build.sh), when it was built
+  cheatsheet/                 the cheat sheet (docs/cheatsheet.html, a fragment) as a page (fmhub.json's "cheat")
   flyfish-logo.png
 
   web/ff_make_site.py build/felucca.fwsc VERSION OUT_DIR
@@ -37,6 +38,22 @@ def felucca_version():
 def ff_version():
     m = re.search(r'#define FF_VERSION "([^"]*)"', (ROOT / "firmware/src/ff_version.h").read_text(encoding="utf-8"))
     return m[1] if m else "?"
+
+
+def cheat(out):
+    """the cheat sheet as a page of its own, with this version on it"""
+    ver = re.search(r'#define FF_VERSION "([^"]*)"', (ROOT / "firmware/src/ff_version.h").read_text(encoding="utf-8"))[1]
+    frag = (ROOT / "docs/cheatsheet.html").read_text(encoding="utf-8")
+    frag, n = re.subn(r"FM-1 · [0-9.]+", f"FM-1 · {ver}", frag)
+    if n != 1:
+        raise SystemExit("docs/cheatsheet.html must have its version (FM-1 · X.Y) once")
+    d = Path(out) / "cheatsheet"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
+        'initial-scale=1"><title>Flyfish cheat sheet</title><link rel="icon" href="../flyfish-logo.png"></head>'
+        '<body style="margin:0;background:#090C12;display:flex;justify-content:center"><div style="max-width:380px;'
+        'width:100%;box-sizing:border-box;padding:28px 16px 16px">' + frag + "</div></body></html>\n", encoding="utf-8")
 
 
 def main(pkg, build, out):
@@ -79,6 +96,7 @@ def main(pkg, build, out):
         encoding="utf-8")
     for doc in ("LICENSE", "LICENSING.md"):
         shutil.copy(ROOT / doc, fw / doc)
+    cheat(out)
     shutil.copy(ROOT / "docs/flyfish-logo.png", out / "flyfish-logo.png")
     emu = ROOT / "build/ff_emu"
     try_link = ""
