@@ -826,6 +826,16 @@ void fu_init(ff_ui *u, ff_player *p)
     fu_apply_style(u);
 }
 
+/* how many steps the knob's value has from end to end (0: a list, an action), for the faster turns (knob_accel.h) */
+int fu_knob_steps(const ff_ui *u, int k)
+{
+    if (k == FU_K_SELECT) return 240 - 40;        /* the tempo */
+    if (k == FU_K_ALGO) return FF_BARS_N - 2;     /* the bars, 1 .. 79 */
+    if (k < FU_K1 || k > FU_K4) return 0;
+    const fu_cdef *c = &FU_CARDS[u->page][k - FU_K1];
+    return c->kind == FC_NUM || c->kind == FC_PCT || c->kind == FC_BAR ? (c->hi - c->lo) / c->step : 0;
+}
+
 void fu_knob(ff_ui *u, int k, int d)
 {
     ff_player *p = u->pl;
@@ -886,7 +896,7 @@ void fu_knob(ff_ui *u, int k, int d)
         fu_set(u, c, v);
         if (c->off == FS_(from) && p->s.to < p->s.from) p->s.to = p->s.from;
         if (c->off == FS_(to) && p->s.from > p->s.to) p->s.from = p->s.to;
-        if (c->off == FS_(mode)) p->waiting = false;
+        if (c->off == FS_(mode) || c->off == FS_(you)) p->waiting = false;   /* (its note may be the other hand's) */
         if (c->off == FS_(palette) || c->off == FS_(style)) fu_apply_style(u);
         if (c->off == FS_(rubato) || c->off == FS_(touch) || c->off == FS_(accent) || c->off == FS_(pedal) ||
             c->off == FS_(legato))

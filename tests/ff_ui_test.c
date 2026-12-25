@@ -200,6 +200,19 @@ int main(int argc, char **argv)
     CHECK(ui.page == FU_PG_PRACTICE2, "SEQ again: PRACTICE 2");
     fu_knob(&ui, FU_K1, 2);
     CHECK(pl.s.mode == FF_MODE_WAIT, "MODE WAIT");
+    {   /* YOU changed while WAIT waits: it lets go of the old hand's note; the wide knobs known as such */
+        ff_settings was = pl.s;
+        int page = ui.page;
+        pl.waiting = true;
+        ui.page = FU_PG_PRACTICE;
+        fu_knob(&ui, FU_K4, pl.s.you ? -1 : 1);
+        CHECK(pl.s.you != was.you && !pl.waiting, "YOU turned: no longer waiting for the other hand");
+        CHECK(fu_knob_steps(&ui, FU_K_SELECT) == 200 && fu_knob_steps(&ui, FU_K_ALGO) == 78, "the tempo and the bars: wide");
+        CHECK(fu_knob_steps(&ui, FU_K2) == 78 && fu_knob_steps(&ui, FU_K4) == 0 && fu_knob_steps(&ui, FU_K_PRESETS) == 0,
+              "FROM wide, YOU and the sounds lists");
+        pl.s = was;
+        ui.page = page;
+    }
     press(FU_B_PLAY); press(FU_B_PLAY);
     run_ms(1200);
     CHECK(pl.waiting, "waiting for the right hand");

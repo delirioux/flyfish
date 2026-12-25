@@ -1,4 +1,4 @@
-# Flyfish 1.1.1
+# Flyfish 1.1.2
 
 Chopin's Étude Op. 10 No. 1, the "Waterfall", on the M-VAVE FM-1: played, shaped, practised and moved.
 
@@ -16,6 +16,10 @@ Chopin's Étude Op. 10 No. 1, the "Waterfall", on the M-VAVE FM-1: played, shape
 
 New in 1.1: newer FM-1 units, whose flash is a UC25HQ80 (JEDEC 0xB36014), now save their settings and practice
 chart; before, they ran from RAM only and lost everything at power-off (Felucca's fix for its issue #320).
+
+New in 1.1.2: faster knobs: a quick turn goes up to eight times as far through the tempo and the bars (ALGORITHM, FROM,
+TO), a slow one is a step a click as ever. And YOU changed while WAIT waits for a note no longer leaves it waiting for the
+other hand's.
 
 New in 1.1.1: every key plays one note. Felucca's own keyboard was still on next to Flyfish's: each key also played
 its raw note on the first track and out on MIDI, an extra piano note on every tap in TAP and on every key in WAIT. It

@@ -11,5 +11,7 @@ cc -std=c11 -O2 -Wall -Wextra -Wshadow -Wdouble-promotion -Werror -Ifirmware/src
    -o build/host/ff_player.o
 cc -std=c11 -O2 -Wall -Ifirmware/src -o build/host/ff_player_test tests/ff_player_test.c firmware/src/ff_player.c -lm
 build/host/ff_player_test
+cc -std=c11 -O2 -Wall -Wextra -Werror -Ifirmware/src -o build/host/knob_accel_test tests/knob_accel_test.c
+build/host/knob_accel_test
 sh tests/ff_ui_test.sh build/ff_ui
 echo "ff_tests: all passed"
