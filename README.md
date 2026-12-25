@@ -2,6 +2,8 @@
 
 **[Quick cheat sheet](https://delirioux.github.io/flyfish/cheatsheet/): every control and what it does.**
 
+**[Flyfish button map basic](docs/button-map-basic.png): where each button takes you, on one page.**
+
 # Flyfish
 
 <p align="center"><img src="docs/flyfish-logo.png" alt="Flyfish" width="256"></p>
