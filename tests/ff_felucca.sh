@@ -6,6 +6,6 @@ set -eu
 OUT=${1:?usage: tests/ff_felucca.sh OUTDIR [SECONDS]}
 mkdir -p build/host "$OUT"
 [ -f build/gen/felucca_tables.h ] || python3 -c "import sys; sys.argv=['x']; sys.path.insert(0,'tools'); import build; build.generate()"
-cc -O2 -w -Ibuild/gen -Ifirmware/src -o build/host/ff_felucca tests/ff_felucca.c firmware/src/ff_player.c \
+cc -O2 -w -DFELUCCA_FLYFISH=1 -Ibuild/gen -Ifirmware/src -o build/host/ff_felucca tests/ff_felucca.c firmware/src/ff_player.c \
    firmware/src/tuna_reso.c -lm
 build/host/ff_felucca "$OUT" "${2:-0}"

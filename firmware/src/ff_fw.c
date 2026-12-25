@@ -226,6 +226,7 @@ static void ff_apply(void)
         song.g[G_RSIZE] = FFS_SPACE[s->space % FF_SPACE_COUNT][0];
         song.g[G_RDAMP] = FFS_SPACE[s->space % FF_SPACE_COUNT][1];
         song.g[G_RTYPE] = 0;                                 /* (Felucca's ROOM model, sized as Tuna's) */
+        ffm_room = s->reverb;                                /* (the mix bus: ff_master.c) */
         song.g[G_TUNE] = ffs_tune(s);                        /* PITCH: A = 440, 435, 430 */
         fm1_irq_on();
     }

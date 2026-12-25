@@ -44,6 +44,7 @@ static void setup(void)
     host_drums(&trk[3]);
     trk[3].p[P_LEVEL] = 90;
     song.g[G_RSIZE] = FFS_SPACE[P.s.space][0];
+    ffm_room = P.s.reverb;                           /* (the mix bus, ff_master.c) */
     song.g[G_RDAMP] = FFS_SPACE[P.s.space][1];
     song.g[G_BPM] = P.s.bpm;
     song.g[G_TUNE] = ffs_tune(&P.s);
