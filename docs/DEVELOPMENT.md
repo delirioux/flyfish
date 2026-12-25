@@ -36,6 +36,7 @@ resonator), `tuna_libm.c` and `tuna_sys.h`. Everything else is Felucca's, touche
 | `data/op10no1.txt` | the étude: 1,337 notes, one a line, readable and checkable bar by bar |
 | `tools/ff_etude.py` | the notes into `ff_etude.inc`: the notes, an index by sixteenth, the pedal changes, the resonator's strings, each wave's crest, each bar's chord |
 | `ff_player` | the performance: time, dynamics, rubato, pedal, the loop, WAIT and TAP, key and mode, ROUNDS, LEGATO |
+| `ff_master.c` | the mix bus (in `fx.c`'s `mix_block`, before MASTER): the room's first reflections, the fixed EQ; no compressor |
 | `ff_ui` | the screen and the controls, in Tuna's frame, on Felucca's `gfx.c` |
 | `ff_sounds.h` | the eight sounds on Felucca's engines, and how the cards set a track |
 | `ff_fw.c` | the glue: the ISR, the panel, the LEDs, the settings in flash, the splash |

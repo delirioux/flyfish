@@ -1034,6 +1034,10 @@ static uint32_t mix_split(void)
 }
 #endif
 
+#if FELUCCA_FLYFISH
+#include "ff_master.c"                               /* Flyfish's mix bus: the room, the EQ */
+#endif
+
 static void mix_block(int32_t *out, uint32_t n)
 {
     uint32_t i;
@@ -1074,6 +1078,9 @@ static void mix_block(int32_t *out, uint32_t n)
     fx_buses(send_c, send_d, send_r, wet, n);
     if (hl.side)
         rev_side_mix(mix_l, mix_r, n);                  /* HALL: stereo */
+#if FELUCCA_FLYFISH
+    ffm_block(mix_l, mix_r, wet, n);
+#endif
     if (scope_mix)
         scope_take_mix(n);
     if (perf) {
