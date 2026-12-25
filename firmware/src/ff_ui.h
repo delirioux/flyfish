@@ -71,6 +71,7 @@ typedef struct {
 
 void fu_init(ff_ui *u, ff_player *p);
 void fu_knob(ff_ui *u, int knob, int delta);
+int fu_knob_steps(const ff_ui *u, int knob);   /* its value's steps from end to end, 0: a list */
 void fu_button(ff_ui *u, int button, bool down);
 void fu_key(ff_ui *u, int note, bool down);
 void fu_tick(ff_ui *u, int ms);           /* timers, the droplets; every frame */

@@ -13,6 +13,7 @@
  *     settings saved while stopped, the screen.
  * Tracks: 1 the piano's treble, 2 its bass (split at middle C), 3 the keys, 4 the click (ff_sounds.h). */
 #include "ff_player.h"
+#include "knob_accel.h"
 #include "ff_ui.h"
 #include "ff_ui.c"
 #include "ff_sounds.h"
@@ -310,6 +311,7 @@ static void ff_init(void)
 
 /* ---- the main loop ----------------------------------------------------------------------------------------------- */
 static uint32_t ff_notes_prev;
+static knob_accel_t ff_acc[NE];                          /* the knobs' speed */
 static void ff_input(void)
 {
     uint32_t released = 0, pressed = fm1_input_edges(&released), b, k;
@@ -332,7 +334,7 @@ static void ff_input(void)
         int32_t s = panel_enc(k);
         if (s) {
             fm1_irq_off();
-            fu_knob(&ff_u, KNOB[k], s);
+            fu_knob(&ff_u, KNOB[k], knob_accel(&ff_acc[k], fm1_ms, s, fu_knob_steps(&ff_u, KNOB[k])));
             fm1_irq_on();
         }
     }

@@ -465,6 +465,7 @@ EXPORT uint32_t web_now_ms(void) { return fm1_ms; }
 EXPORT uint32_t web_playing(void) { return ff_pl.playing; }
 /* Flyfish's own, for the page and the test: the bar sounding, the page shown, the version */
 EXPORT uint32_t web_ff_bar(void) { return (uint32_t)ff_bar(&ff_pl); }
+EXPORT uint32_t web_ff_bpm(void) { return ff_pl.s.bpm; }
 EXPORT uint32_t web_ff_page(void) { return (uint32_t)ff_u.page; }
 EXPORT const char *web_ff_version(void) { return FF_VERSION; }
 EXPORT uint32_t web_sample_rate(void) { return FS; }

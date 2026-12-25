@@ -55,5 +55,22 @@ w.web_enc(EN.K1, 2);   // RUBATO
 run(3);
 check("a setting changed while stopped reaches the flash", w.web_flash_writes_count() > writes);
 
+// the knobs: a slow turn a step a detent, a fast one further, the other way a step again (the tempo; the bars)
+{
+  const turn = (e, n, sec) => { for (let i = 0; i < Math.abs(n); i++) { w.web_enc(e, Math.sign(n)); run(sec); } run(0.3); };
+  for (const [e, what, get] of [[EN.SELECT, "BPM", () => w.web_ff_bpm()], [EN.ALGO, "bars", () => w.web_ff_bar()]]) {
+    turn(e, -80, 0.011);
+    let was = get();
+    turn(e, 8, 0.1);
+    check(`8 slow detents: ${was} -> ${get()} ${what}`, get() === was + 8);
+    was = get();
+    turn(e, 8, 0.011);
+    check(`8 fast detents: ${was} -> ${get()} ${what}`, get() >= was + 20);
+    was = get();
+    turn(e, -1, 0.011);
+    check(`back: ${was} -> ${get()} ${what}`, get() === was - 1);
+  }
+}
+
 console.log(fails ? `flyfish emu: ${fails} FAILED` : "flyfish emu: all passed");
 process.exit(fails ? 1 : 0);
