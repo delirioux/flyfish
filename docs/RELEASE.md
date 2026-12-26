@@ -1,4 +1,4 @@
-# Flyfish 1.1.3
+# Flyfish 1.1.4
 
 Chopin's Étude Op. 10 No. 1, the "Waterfall", on the M-VAVE FM-1: played, shaped, practised and moved.
 
@@ -16,6 +16,8 @@ Chopin's Étude Op. 10 No. 1, the "Waterfall", on the M-VAVE FM-1: played, shape
 
 New in 1.1: newer FM-1 units, whose flash is a UC25HQ80 (JEDEC 0xB36014), now save their settings and practice
 chart; before, they ran from RAM only and lost everything at power-off (Felucca's fix for its issue #320).
+
+New in 1.1.4: the messages at the top of the screen show whole; a long one has the battery's room while it shows.
 
 New in 1.1.3: the mix finished, lightly: the piano stands in a small room of its own, its first reflections left and right
 ahead of the reverb (MIX's REVERB sets how much, 0 none), and it is a touch clearer and more open. No compressor: your
