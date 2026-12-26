@@ -254,16 +254,21 @@ static void fu_draw_head(ff_ui *u)
     if (!u->force && sig == u->sig_head)
         return;
     u->sig_head = sig;
+    /* a text too long for its room has the badge's and the battery's too while it shows, a longer one the tempo's: its
+     * end is often its number (cv_text_fit: the host's layout lint reports one that is cut even so) */
+    int32_t mw = text_w(&AF_S, m) + (m[0] == 'N' ? 3 : 0), room = 206 - 106;
+    bool wide = mw > room, longer = mw > 234 - 106 && !hot;
+    int32_t mx = longer ? 40 : 106, right = wide ? 234 : 206;
     cv_begin(240, FU_HEAD, T_BG);
     fu_icon_mid(8, FU_HEAD / 2, 16, p->playing ? ICON_X_PLAY : ICON_X_STOP, p->playing ? T_THEME : T_MID, T_BG);
     if (p->loop)
         fu_icon_mid(28, FU_HEAD / 2, 16, ICON_X_REPEAT, T_REC, T_BG);
-    fu_icon_mid(54, FU_HEAD / 2, 16, ICON_TEMPO, T_MID, T_BG);
+    if (!longer) fu_icon_mid(54, FU_HEAD / 2, 16, ICON_TEMPO, T_MID, T_BG);
     fu_fmt_int(b, bpm);
-    cv_text_on(72, CAP_IN(M, FU_HEAD), &AF_M, b, hot ? T_ACCENT : T_THEME, T_BG);
+    if (!longer) cv_text_on(72, CAP_IN(M, FU_HEAD), &AF_M, b, hot ? T_ACCENT : T_THEME, T_BG);
     if (m[0])
-        cv_free_text(106, CAP_IN(S, FU_HEAD), &AF_S, m, T_TEXT, T_BG, 186 - 106);
-    {
+        cv_text_fit(mx, CAP_IN(S, FU_HEAD), &AF_S, m, T_TEXT, T_BG, right - mx);
+    if (!wide) {
         static const uint8_t BAT[5] = {ICON_X_BAT0, ICON_X_BAT1, ICON_X_BAT3, ICON_X_BAT4, ICON_X_BAT_CHG};
         int lv = fu_clampi(u->batt, 0, 4);
         fu_icon_mid(214, FU_HEAD / 2, 24, BAT[lv], lv == 1 ? T_ACCENT : lv == 0 ? T_MID : T_THEME, T_BG);
@@ -721,7 +726,7 @@ static void fu_panel_progress(ff_ui *u)
     if (p->s.chords) fu_cat(t, ", CHORDS", sizeof t);
     cv_free_text(10, 106, &AF_S, t, T_MID, T_SURF, 118);
     if (p->s.mode != FF_MODE_WAIT || p->s.you == FF_YOU_NONE)   /* (only WAIT with a hand left out counts) */
-        cv_text_r(230, 106, &AF_S, "NEEDS WAIT+YOU", T_DIM, T_SURF);
+        cv_text_r(230, 106, &AF_S, "SET WAIT+YOU", T_DIM, T_SURF);
 }
 
 static void fu_draw_panel(ff_ui *u)
