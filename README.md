@@ -114,6 +114,6 @@ needs Settings > Pages > Source: GitHub Actions). A `dev` build installs with th
 ## Credits and licence
 
 GPL-3.0-only. Flyfish by delirioux, written with Claude; a fork of Tuna (delirioux), a fork of Felucca by Leo
-Kuroshita, Hügelton Instruments; the web installer is Felucca's. Chopin's notes are in the public domain; the piano
+Kuroshita, Hügelton Instruments; the web installer is Felucca's; the update loader's screen by Charles Vestal and Henri David, its key lights by KarolGralewski (felucca-bsp). Chopin's notes are in the public domain; the piano
 is a Steinway D from Princeton's bitKlavier Grand Sample Library by Daniel Trueman (CC BY 4.0). See
 [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md).

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Charles Vestal
+ * Copyright (C) 2026 Henri David (the percentage, USB LOST, DONE, the sweep)
  * Copyright (C) 2026 delirioux (STOPPED) */
 /* The update loader's screen: "UPDATING", "DO NOT UNPLUG" and "DO NOT POWER OFF" (smaller), a bar that fills as the
  * app area is written (ldr_progress) and its percentage under it, in the installer page's colours. Until the host

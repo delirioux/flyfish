@@ -34,9 +34,15 @@ thanks the work below; each keeps its own licence (see [LICENSE](LICENSE), [LICE
   with the dual-core findings of [Melodee](https://github.com/keremimo/melodee) by [keremimo](https://github.com/keremimo); its audio split,
   measurements and hardening after [Jangada](https://github.com/zednaked/jangada) by [zednaked](https://github.com/zednaked) (all GPL-3.0)
 - Browser emulator: after [X0X](https://github.com/charlesvestal/fm1-x0x) by [charlesvestal](https://github.com/charlesvestal) (GPL-3.0), a Felucca fork whose browser build showed the way
-- Update loader's screen and lights (`firmware/loader/ldr_screen.c`, `ldr_leds.c`, `fm1_lcd_init.h`): from
-  [felucca-bsp](https://github.com/hugelton/felucca-bsp) ([MPL-2.0](LICENSES/MPL-2.0-felucca-bsp.txt)): the screen by Charles Vestal, the keys that
-  fill with the bar by KarolGralewski, the panel's setup by Drew Robinson
+- Update loader's screen and lights (`firmware/loader/ldr_screen.c`, `ldr_leds.c`, `fm1_lcd_init.h`): from [felucca-bsp](https://github.com/hugelton/felucca-bsp)
+  ([MPL-2.0](LICENSES/MPL-2.0-felucca-bsp.txt)). The screen and its bar by [Charles Vestal](https://github.com/charlesvestal); the percentage,
+  USB LOST, DONE and the moving piece while it waits by [Henri David](https://github.com/hdavid); the keys that fill with the bar by
+  [KarolGralewski](https://github.com/KarolGralewski); the panel's setup by Drew Robinson
+- The screen on newer FM-1s (`firmware/src/lcd.c`): the panel's whole setup, found by Jake Handy; here as
+  [Felucca](https://github.com/hugelton/Felucca) 1.8.4 has it, by Leo Kuroshita and [foomatic](https://github.com/foomatic)
+- Floating point on the FM-1's own FPU (the compiler flags in `tools/build.py`): found in an issue of
+  [Dinghy](https://github.com/zvenson/dinghy) by [zvenson](https://github.com/zvenson)
+- ROOM reverb: built like Freeverb, by Jezar at Dreampoint (public domain)
 - Package format and boot files: [JieLi AC79 SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK) ([Apache-2.0](LICENSES/Apache-2.0.txt); three of its files are in every package, none in this tree)
 - Contributions: [keremimo](https://github.com/keremimo) (white-key scales, #2), [ChanceTheMaker](https://github.com/ChanceTheMaker)
   (TRS MIDI, bend, sustain and clock, palettes, favourites, editor display settings: #8, #10, #11, #12),
