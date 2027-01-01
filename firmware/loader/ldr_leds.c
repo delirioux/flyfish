@@ -50,6 +50,15 @@ static void ldr_leds_progress(uint32_t done, uint32_t total)   /* only onwards, 
     }
 }
 
+static void ldr_leds_begin(void)                    /* an install starts: every key dark again */
+{
+    uint32_t c;
+    led_at = 0;
+    for (c = 0; c < FM1_NCOL; c++)
+        led_rows[c] = led_front[c] = 0;
+    fm1__led_lines(0);
+}
+
 static void ldr_leds_tick(void)
 {
     const uint32_t turn = FM1_LED_TICK_US * FM1_TICKS_PER_US;

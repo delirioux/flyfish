@@ -6,8 +6,8 @@
  * app area is written (ldr_progress) and its percentage under it, in the installer page's colours. Until the host
  * starts the install, a short piece of the bar sweeps across it (the loader waits, alive). Mid-install, a host silent
  * for 2 s (ldr_screen_tick, ldr_screen_heard: a cable that dropped, a host gone) turns the lines to "USB LOST",
- * "RECONNECT THE CABLE", "DO NOT POWER OFF" (a paused install is not a safe one to cut), the bar and the percentage
- * kept; the host's next frame turns them back (the loader resumes: what is written is skipped). At the end
+ * "RECONNECT THE CABLE", "THEN INSTALL AGAIN" (the page has given up by then), the bar and the percentage kept; the
+ * host's next frame turns them back. An install begun again starts the bar at 0 (ldr_screen_begin). At the end
  * (ldr_screen_done): "DONE", "RESTARTING", without the power warning; a package that was refused or a write that failed
  * (ldr_screen_stopped): "STOPPED", "INSTALL IT AGAIN". From felucca-bsp's loader/ldr_screen.c. Drawn only when something
  * changes: a state, a bar pixel, a percent, a sweep step (before the install only). The panel gets the FM-1 panel's
@@ -158,12 +158,12 @@ static void scr_text(uint32_t y, const char *s, uint32_t scale, uint32_t cols)
     scr_data(scr_strip, w * 7u * scale * 2u);
 }
 
-/* the big line, the small one, and the power warning under it but at the end: 19 small characters fit (226 px) */
-static void scr_lines(const char *big, const char *small, uint32_t warn)
+/* the big line, the small one, and the last one (the power warning, or what to do next): 19 small characters fit (226 px) */
+static void scr_lines(const char *big, const char *small, const char *last)
 {
     scr_text(SCR_BIG_Y, big, 3, 8);                 /* "UPDATING", "USB LOST", "DONE" */
     scr_text(SCR_SMALL_Y, small, 2, 19);            /* "DO NOT UNPLUG", "RECONNECT THE CABLE", "RESTARTING" */
-    scr_text(SCR_POWER_Y, warn ? "DO NOT POWER OFF" : "", 2, 19);
+    scr_text(SCR_POWER_Y, last, 2, 19);
 }
 
 /* the waiting sweep: a piece of the empty bar, one step on */
@@ -206,14 +206,14 @@ static void ldr_screen_init(void)
             scr_data(scr_small, c[1]);
     }
     scr_fill(0, 0, 240, 240, SCR_BG);
-    scr_lines("UPDATING", "DO NOT UNPLUG", 1);
+    scr_lines("UPDATING", "DO NOT UNPLUG", "DO NOT POWER OFF");
     scr_fill(SCR_BAR_X, SCR_BAR_Y, SCR_BAR_W, SCR_BAR_H, SCR_TRACK);
     scr_percent(0);
     scr_cmd(0x29);                                  /* DISPON */
     scr_on = 1;
 }
 
-/* the bar and the percentage only grow: a resumed install starts below what is shown and keeps it */
+/* within an install the bar and the percentage only grow */
 static void ldr_screen_progress(uint32_t done, uint32_t total)
 {
     uint32_t px, pc;
@@ -225,7 +225,7 @@ static void ldr_screen_progress(uint32_t done, uint32_t total)
     if (scr_state == 3u) {                          /* begun again after a stop */
         scr_state = 0;
         scr_quiet = 0;
-        scr_lines("UPDATING", "DO NOT UNPLUG", 1);
+        scr_lines("UPDATING", "DO NOT UNPLUG", "DO NOT POWER OFF");
     }
     px = done >= total ? SCR_BAR_W : done * SCR_BAR_W / total;     /* < 2^32: total <= 2 MiB */
     pc = done >= total ? 100u : done * 100u / total;
@@ -239,13 +239,27 @@ static void ldr_screen_progress(uint32_t done, uint32_t total)
     }
 }
 
+/* an install starts: the bar at 0, also after one that was cut off */
+static void ldr_screen_begin(void)
+{
+    if (scr_on && scr_shown) {
+        scr_fill(SCR_BAR_X, SCR_BAR_Y, SCR_BAR_W, SCR_BAR_H, SCR_TRACK);
+        scr_shown = 0;
+    }
+    if (scr_on && scr_pc) {
+        scr_percent(0);
+        scr_pc = 0;
+    }
+    ldr_screen_progress(0, 1);
+}
+
 /* a frame from the host (cheap: called for each one) */
 static void ldr_screen_heard(void)
 {
     scr_quiet = 0;
     if (scr_state == 1u) {
         scr_state = 0;
-        scr_lines("UPDATING", "DO NOT UNPLUG", 1);
+        scr_lines("UPDATING", "DO NOT UNPLUG", "DO NOT POWER OFF");
     }
 }
 
@@ -265,7 +279,7 @@ static void ldr_screen_tick(void)
     if (scr_state || ++scr_quiet < SCR_LOST_POLLS)
         return;
     scr_state = 1;
-    scr_lines("USB LOST", "RECONNECT THE CABLE", 1);
+    scr_lines("USB LOST", "RECONNECT THE CABLE", "THEN INSTALL AGAIN");
 }
 
 /* written and verified: the app starts next */
@@ -275,7 +289,7 @@ static void ldr_screen_done(void)
         return;
     ldr_screen_progress(1, 1);
     scr_state = 2;
-    scr_lines("DONE", "RESTARTING", 0);
+    scr_lines("DONE", "RESTARTING", "");
 }
 
 /* the install ended without success (a lost cable keeps saying so); the loader waits for the next one */
@@ -284,5 +298,5 @@ static void ldr_screen_stopped(void)
     if (!scr_on || scr_state)
         return;
     scr_state = 3;
-    scr_lines("STOPPED", "INSTALL IT AGAIN", 1);
+    scr_lines("STOPPED", "INSTALL IT AGAIN", "DO NOT POWER OFF");
 }

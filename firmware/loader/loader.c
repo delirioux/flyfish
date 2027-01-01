@@ -22,7 +22,8 @@
 #include "fm1_flash.h"
 #include "../src/libc.c"
 #include "../src/usb.c"
-static void ldr_leds_tick(void);
+static void ldr_leds_tick(void);                    /* ldr_leds.c: the lights go on while the flash is busy, in a CRC */
+#define LDR_BUSY_HOOK() ldr_leds_tick()
 #include "ldr_screen.c"
 #include "ldr_leds.c"
 
@@ -78,12 +79,22 @@ static int ldr_fread(uint32_t off, void *p, uint32_t n)
     }
     return 0;
 }
-/* fm1_flash.h's fl_erase4k_ram, step for step, with the lights going on while the flash is busy (~50 ms a sector) */
+/* the flash is busy for at most us: the lights go on (fm1_flash.h's fl_wait_ready with them) */
+static int ldr_wait_ready(uint32_t us)
+{
+    uint32_t t0 = fm1_ticks();
+    while (fl_rdsr(0x05) & 1u) {
+        if (fm1_ticks() - t0 > us * FM1_TICKS_PER_US)
+            return -4;
+        ldr_leds_tick();
+    }
+    return 0;
+}
+/* fm1_flash.h's fl_erase4k_ram and fl_prog_ram, step for step, but for the wait (~50 ms a sector, ~0.5 ms a page) */
 static int ldr_erase(uint32_t off)
 {
     fl_saved_t s;
-    uint32_t t0;
-    int rc = 0;
+    int rc;
     if (!FL_RANGE_OK(off, 0x1000u) || (off & 0xFFFu))
         return -1;
     if (fl_enter(&s))
@@ -94,22 +105,35 @@ static int ldr_erase(uint32_t off)
     else {
         fl_cs(0); fl_tx(0x20); fl_addr(off); fl_cs(1);
         fl_inval(off, 4096u);
-        for (t0 = fm1_ticks(); fl_rdsr(0x05) & 1u;) {
-            if (fm1_ticks() - t0 > 500000u * FM1_TICKS_PER_US) {   /* generic NOR max 400 ms */
-                rc = -4;
-                break;
-            }
-            ldr_leds_tick();
-        }
+        rc = ldr_wait_ready(500000u);               /* generic NOR max 400 ms */
     }
     fl_exit(&s);
     return rc;
 }
 static int ldr_prog(uint32_t off, const void *p, uint32_t n)
 {
-    uint32_t took;
+    const uint8_t *src = p;
+    fl_saved_t s;
+    uint32_t i;
+    int rc;
+    if (!FL_RANGE_OK(off, n) || n == 0 || n > 256u || ((off & 0xFFu) + n) > 256u)
+        return -1;                                  /* one page, no wrap */
     ldr_leds_tick();
-    return fl_prog_ram(off, p, n, &took);
+    if (fl_enter(&s))
+        return -2;
+    fl_wren();
+    if (!(fl_rdsr(0x05) & 2u))
+        rc = -3;                                    /* WEL did not set */
+    else {
+        fl_cs(0); fl_tx(0x02); fl_addr(off);
+        for (i = 0; i < n; i++)
+            fl_tx(src[i]);
+        fl_cs(1);
+        fl_inval(off, n);
+        rc = ldr_wait_ready(10000u);                /* generic NOR max 3 ms */
+    }
+    fl_exit(&s);
+    return rc;
 }
 static void ldr_record_clear(void)
 {
@@ -143,7 +167,8 @@ void ldr_main(void)
         ota_service();                              /* handshake */
         if (usb.ota_req) {
             usb.ota_req = 0;
-            ldr_screen_progress(0, 1);              /* an install: from here a silent host is a lost cable */
+            ldr_leds_begin();
+            ldr_screen_begin();                     /* an install: from here a silent host is a lost cable */
             if (ldr_session() == 0) {
                 ldr_screen_done();                  /* "DONE", "RESTARTING" */
                 ldr_leds_hold(200);                 /* the "success" reply leaves */

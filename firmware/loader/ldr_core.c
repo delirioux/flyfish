@@ -44,6 +44,20 @@ static int ldr_prog(uint32_t off, const void *p, uint32_t n);
 static void ldr_record_clear(void);
 static void ldr_progress(uint32_t done, uint32_t total);
 
+#ifndef LDR_BUSY_HOOK
+#define LDR_BUSY_HOOK() ((void)0)                    /* each 64 bytes of a CRC (loader.c: the lights) */
+#endif
+static uint32_t ldr_crc16(const uint8_t *p, uint32_t n, uint32_t c)   /* ota_crc16 over a long buffer */
+{
+    uint32_t k;
+    for (; n; p += k, n -= k) {
+        k = n > 64u ? 64u : n;
+        c = ota_crc16(p, k, c);
+        LDR_BUSY_HOOK();
+    }
+    return c;
+}
+
 /* SFC cipher: per 32-byte block, key ^ (block offset >> 2) */
 static void ldr_sfc(uint8_t *p, uint32_t n, uint32_t base_off, uint32_t key)
 {
@@ -97,12 +111,12 @@ static int ldr_check(uint32_t fl_off, uint32_t fl_size, uint32_t want, uint16_t 
         n = fl_size - i > 512u ? 512u : fl_size - i;
         if (ota_read(fl_off + i, b, n))
             return -7;
-        crc = ota_crc16(b, n, crc);
+        crc = ldr_crc16(b, n, crc);
         if (!((i + n) & 0xFFFu))
             ldr_progress(i + n, fl_size + (LDR_APP_HI - LDR_APP_LO));
         if (i >= LDR_APP_LO && i < LDR_APP_HI) {     /* (512-byte reads from 0: never across a sector) */
             uint32_t k = (i - LDR_APP_LO) >> 12;
-            sc[k] = (uint16_t)ota_crc16(b, n, (i & 0xFFFu) ? sc[k] : 0u);
+            sc[k] = (uint16_t)ldr_crc16(b, n, (i & 0xFFFu) ? sc[k] : 0u);
         }
     }
     return crc == want ? 0 : -12;
@@ -142,7 +156,7 @@ static int ldr_session(void)
             for (k = 0; k < 0x1000u; k += 512u)
                 if (ota_read(fl_off + s + k, sec + k, 512))
                     return -7;
-            if (ota_crc16(sec, 0x1000u, 0) == sc[(s - LDR_APP_LO) >> 12])
+            if (ldr_crc16(sec, 0x1000u, 0) == sc[(s - LDR_APP_LO) >> 12])
                 break;
             if (again == 2u)
                 return -13;
