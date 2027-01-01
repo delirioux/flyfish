@@ -20,6 +20,8 @@ Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
 Every file in this tree that carries an `SPDX-License-Identifier: GPL-3.0-only` header:
 
 - the firmware: `firmware/` (app, HAL, update loader; not `firmware/engines/`, MIT: below)
+  (the loader's `ldr_screen.c`, `ldr_leds.c` and `fm1_lcd_init.h` are felucca-bsp's, MPL-2.0:
+  [LICENSES/MPL-2.0-felucca-bsp.txt](LICENSES/MPL-2.0-felucca-bsp.txt))
 - the build script and tools: `build.sh`, `tools/`
 - the web pages (installer, editor, the browser emulator `web/emu/`) and their tests: `web/` (not the Fukiai and DotGothic16 fonts, below)
 - the host tests: `tests/`

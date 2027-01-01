@@ -1,4 +1,4 @@
-# Flyfish 1.1.4
+# Flyfish 1.1.5
 
 Chopin's Étude Op. 10 No. 1, the "Waterfall", on the M-VAVE FM-1: played, shaped, practised and moved.
 
@@ -16,6 +16,11 @@ Chopin's Étude Op. 10 No. 1, the "Waterfall", on the M-VAVE FM-1: played, shape
 
 New in 1.1: newer FM-1 units, whose flash is a UC25HQ80 (JEDEC 0xB36014), now save their settings and practice
 chart; before, they ran from RAM only and lost everything at power-off (Felucca's fix for its issue #320).
+
+New in 1.1.5: the FM-1 shows how an install goes: UPDATING with a bar and a percentage, and the keys light up from left to right
+along with it, in place of a black screen. If the cable drops it says USB LOST, and at the end DONE.
+Newer FM-1s (the ones with the logo under the screen) get the screen's full setup, so colours no longer look
+washed out there and the screen no longer stays blank.
 
 New in 1.1.4: the messages at the top of the screen show whole; a long one has the battery's room while it shows.
 

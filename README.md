@@ -19,7 +19,7 @@ and [Felucca](docs/FELUCCA.md).
 Because of the film *Youri*. It opens with this étude, and Flyfish began the evening after watching it: to have
 that music in a pocket synth, to play it, to learn it, to make it fall like water.
 
-> **Version 1.1.4.** Built for love of one piece, with no warranty. [Felucca](https://github.com/hugelton/Felucca)'s or Tuna's installer, or the official V15,
+> **Version 1.1.5.** Built for love of one piece, with no warranty. [Felucca](https://github.com/hugelton/Felucca)'s or Tuna's installer, or the official V15,
 > takes the FM-1 back.
 
 <p align="center"><img src="docs/flyfish-home.gif" alt="HOME: the étude falling as droplets" width="240"></p>
@@ -35,7 +35,8 @@ Or **try it in the browser** first: [delirioux.github.io/flyfish/try](https://de
 the same firmware, compiled to WebAssembly on Felucca's browser emulator (Chrome, Edge or Firefox; the computer
 keyboard plays the keys).
 
-Test builds: every push to `dev` leaves a package in the GitHub run's artifact `flyfish-firmware`; the installer's
+Test builds: the newest from `dev` installs from [delirioux.github.io/flyfish/dev](https://delirioux.github.io/flyfish/dev/).
+Every push to `dev` also leaves a package in the GitHub run's artifact `flyfish-firmware`; the installer's
 "Install a test build" takes it. From a terminal: `python3 tools/fm1_install.py flyfish-X.Y.fwsc`.
 
 ## Five ways into one piece
@@ -104,7 +105,7 @@ of the score's markings (f, cresc., dim., the hairpins, the accents, Ped.), not 
 ## Building
 
 As Tuna (see [BUILDING.md](BUILDING.md)), with `FELUCCA_FLYFISH=1 ./build.sh`. GitHub Actions builds every push to
-`main` and `dev`; a push to `main` also publishes the site with the installer (`web/ff_make_site.py`; the repository
+`main` and `dev`; a push to either also publishes the site with the installers, `main`'s at the root and `dev`'s under `dev/` (`web/ff_make_site.py`; the repository
 needs Settings > Pages > Source: GitHub Actions). A `dev` build installs with the installer's "Install a test build". `sh tests/ff_tests.sh` runs the host tests;
 `sh tests/ff_felucca.sh OUTDIR` renders the étude through Felucca's engines to a WAV;
 `web/emu/ff_build.sh` builds the browser version (Emscripten, or clang with a WASI sysroot). Design notes:
@@ -113,6 +114,6 @@ needs Settings > Pages > Source: GitHub Actions). A `dev` build installs with th
 ## Credits and licence
 
 GPL-3.0-only. Flyfish by delirioux, written with Claude; a fork of Tuna (delirioux), a fork of Felucca by Leo
-Kuroshita, Hügelton Instruments; the web installer is Felucca's. Chopin's notes are in the public domain; the piano
+Kuroshita, Hügelton Instruments; the web installer is Felucca's; the update loader's screen by Charles Vestal and Henri David, its key lights by KarolGralewski (felucca-bsp). Chopin's notes are in the public domain; the piano
 is a Steinway D from Princeton's bitKlavier Grand Sample Library by Daniel Trueman (CC BY 4.0). See
 [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md).
