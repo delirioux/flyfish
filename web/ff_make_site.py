@@ -59,7 +59,8 @@ def cheat(out):
 def main(pkg, build, out):
     version = f"{ff_version()} ({build})"
     test = build.startswith("dev-")                 # a build from dev: said so on both pages
-    test_note = ('<p style="color:#ff8c64">A test build from the dev branch: not yet released.</p>' if test else "")
+    test_note = ('<p style="color:#ff8c64">A test build from the dev branch: not yet released. The release is on '
+                 '<a href="../">the main page</a>.</p>' if test else "")
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
     product = product_of(raw)
@@ -106,6 +107,8 @@ def main(pkg, build, out):
             shutil.rmtree(dst)
         shutil.copytree(emu, dst, ignore=shutil.ignore_patterns("obj", "shim"))
         try_link = '<a class="b" href="try/">Try it in the browser</a>'
+    if not test and (out / "dev" / "index.html").exists():
+        try_link += '<br><a href="dev/">The test build from the dev branch</a>'
     (out / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waterfall Flying Fish</title><link rel="icon" href="flyfish-logo.png">

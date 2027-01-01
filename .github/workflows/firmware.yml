@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Flyfish's firmware package for the FM-1, built on GitHub's Linux runners: JieLi's toolchain and three files of the
 # JieLi AC79 SDK (Apache-2.0) come from JieLi's own servers, as BUILDING.md describes. The package is the run's
-# artifact "flyfish-firmware" (Actions > the run > Artifacts). A push to main also makes the site on GitHub Pages
-# (web/ff_make_site.py): the start page and the web installer with the package; it needs Settings > Pages > Source:
-# GitHub Actions. A push to dev builds the package only: install it with the installer's "Install a test build".
+# artifact "flyfish-firmware" (Actions > the run > Artifacts). Every push also makes the site on GitHub Pages
+# (web/ff_make_site.py): main's release at the root, dev's test build under dev/, each with its installer; a run
+# builds the other branch too, so either push publishes both. It needs Settings > Pages > Source: GitHub Actions,
+# and dev allowed in the github-pages environment.
 # On main, the release job tags a new FF_VERSION and makes its GitHub release (docs/RELEASE.md as the notes).
 # The host tests run first.
 name: Firmware
@@ -97,7 +98,7 @@ jobs:
           path: dist/
 
       - name: Clang's WASI sysroot (for Flyfish in the browser; npm's @yowasp/clang carries one)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
         continue-on-error: true            # (the site goes out without it)
         run: |
           sudo apt-get install -y lld
@@ -106,24 +107,55 @@ jobs:
           mkdir -p pkg sys && tar -xzf yowasp-clang-*.tgz -C pkg && tar -xf pkg/package/gen/llvm-resources.tar -C sys
 
       - name: Flyfish in the browser (the same firmware, WebAssembly)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
         continue-on-error: true            # (the site goes out without it)
         run: |
           WASI_SYSROOT="$HOME/wasi/sys" sh web/emu/ff_build.sh
           node web/emu/ff_emu_test.mjs build/ff_emu/flyfish.wasm
 
-      - name: The site, on main only (the start page and the web installer with this package)
-        if: github.ref == 'refs/heads/main'
-        run: python3 web/ff_make_site.py build/felucca.fwsc "$([ "$GITHUB_REF_NAME" = main ] || echo "$GITHUB_REF_NAME-")${GITHUB_SHA::7}" _site
+      - name: The other branch (the site carries main's release at its root and dev's test build under dev/)
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+        continue-on-error: true            # (the step below sees what is missing)
+        run: |
+          OTHER=$([ "$GITHUB_REF_NAME" = main ] && echo dev || echo main)
+          git fetch --depth 1 origin "$OTHER"
+          OSHA=$(git rev-parse FETCH_HEAD)
+          echo "OSHA=${OSHA::7}" >> "$GITHUB_ENV"
+          git worktree add --detach ../other "$OSHA"
+          cd ../other
+          git submodule update --init --depth 1
+          FELUCCA_FLYFISH=1 ./build.sh
+          WASI_SYSROOT="$HOME/wasi/sys" sh web/emu/ff_build.sh
+
+      - name: The site (main's release at the root, dev's test build under dev/, each with its installer)
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+        # Each branch's pages come from its own checkout (its script, version, cheat sheet and browser build). Main's
+        # part missing on a push to dev stops the job: the published site stays as it is.
+        run: |
+          OWN=$PWD
+          O=../other
+          if [ "$GITHUB_REF_NAME" = main ]; then M=. MS=${GITHUB_SHA::7} D=$O DS=${OSHA:-}
+          else M=$O MS=${OSHA:-} D=. DS=${GITHUB_SHA::7}; fi
+          ls "$M"/build/felucca.fwsc >/dev/null || { echo "::error::main's package is missing: nothing published"; exit 1; }
+          if [ "$GITHUB_REF_NAME" != main ] && [ ! -f "$M/build/ff_emu/flyfish.wasm" ]; then
+            echo "::error::main's browser build is missing: nothing published"; exit 1
+          fi
+          if ls "$D"/build/felucca.fwsc >/dev/null 2>&1; then
+            (cd "$D" && python3 web/ff_make_site.py "$(ls build/felucca.fwsc | head -1)" "dev-$DS" "$OWN/_site/dev")
+          fi
+          (cd "$M" && python3 web/ff_make_site.py "$(ls build/felucca.fwsc | head -1)" "$MS" "$OWN/_site")
 
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
         with:
           path: _site
 
   pages:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
     needs: build
+    concurrency:                          # a push to main and to dev at once: one deploy after the other
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     permissions:
       pages: write
